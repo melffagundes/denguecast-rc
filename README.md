@@ -1,154 +1,155 @@
 # DengueCast-RC
 
-> Sistema aberto de inteligência artificial que prevê surtos de dengue
-> com 4 semanas de antecedência, rodando em computadores de baixo custo
-> nas secretarias municipais de saúde.
+> [🇧🇷 Português](README.pt-BR.md) | 🇺🇸 English
+
+> Open-source AI system that forecasts dengue outbreaks 4 weeks in advance,
+> running on low-cost hardware at municipal health departments.
 
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-green.svg)](https://www.python.org/downloads/)
-[![Status](https://img.shields.io/badge/status-prot%C3%B3tipo%20validado-yellow.svg)]()
+[![Status](https://img.shields.io/badge/status-validated%20prototype-yellow.svg)]()
 
-**Aplicação ao UNICEF Venture Fund — Climate & Health 2026**
+**Application to the UNICEF Venture Fund — Climate & Health 2026**
 
 ---
 
-## O que é
+## What it is
 
-DengueCast-RC combina quatro componentes complementares para prever incidência
-de dengue 4 semanas à frente em escala municipal:
+DengueCast-RC combines four complementary components to forecast dengue
+incidence 4 weeks ahead at municipal scale:
 
-1. **Echo State Network (ESN)** como núcleo temporal eficiente — Reservoir
-   Computing treina em segundos em CPU comum, sem GPU
-2. **Ensemble com Gradient Boosting** seguindo o padrão validado por
+1. **Echo State Network (ESN)** as the efficient temporal core — Reservoir
+   Computing trains in seconds on a standard CPU, no GPU required
+2. **Ensemble with Gradient Boosting** following the validated approach from
    [Riccio et al. 2024](https://www.nature.com/articles/s41598-024-52796-9)
-   (Sci. Reports, com coautoria UNICEF)
-3. **Inferência conformal adaptativa** para quantificação de incerteza
-   calibrada (Vovk et al. 2005; Xu & Xie 2021)
-4. **Explicabilidade SHAP** para auditoria por gestores municipais
+   (Sci. Reports, co-authored by UNICEF)
+3. **Adaptive conformal inference** for calibrated uncertainty quantification
+   (Vovk et al. 2005; Xu & Xie 2021)
+4. **SHAP explainability** for auditing by municipal health managers
    (Lundberg & Lee 2017)
 
-A pilha completa cabe em menos de 500 MB de container Docker e roda em
-computador de baixo custo a partir de R$ 300.
+The full stack fits in under 500 MB as a Docker container and runs on
+low-cost hardware starting at ~USD 60.
 
-## Resultados validados em série calibrada (10 anos, 520 semanas)
+## Results validated on calibrated series (10 years, 520 weeks)
 
-| Métrica | ESN puro | Ensemble (ESN+GBR) | Persistência | Sazonal t-52 |
+| Metric | ESN only | Ensemble (ESN+GBR) | Persistence | Seasonal t-52 |
 |---|---|---|---|---|
 | MAPE | 53% | **44%** | 740% | 1786% |
-| Pearson com casos reais | 0.88 | **0.92** | — | — |
-| F1 de alerta de surto | 1.33 | **1.33** | 0.67 | 0.00 |
-| Lead-time médio | 6 sem | **6 sem** | 0 | — |
-| Falsos alarmes no teste | **0** | **0** | 0 | 5 |
+| Pearson with real cases | 0.88 | **0.92** | — | — |
+| Outbreak alert F1 | 1.33 | **1.33** | 0.67 | 0.00 |
+| Mean lead time | 6 wks | **6 wks** | 0 | — |
+| False alarms in test | **0** | **0** | 0 | 5 |
 
-> **Importante**: estes números são de série sintética calibrada para
-> replicar propriedades estatísticas de municípios brasileiros 2015–2024.
-> Antes de qualquer uso real, valide em dados da [API InfoDengue](https://info.dengue.mat.br)
-> usando `run_real_data.py`.
+> **Important**: these numbers are from a synthetic series calibrated to
+> replicate statistical properties of Brazilian municipalities 2015–2024.
+> Before any real-world use, validate on data from the [InfoDengue API](https://info.dengue.mat.br)
+> using `run_real_data.py`.
 
 ---
 
-## Instalação
+## Installation
 
-### Opção 1 — Ambiente local (recomendado)
+### Option 1 — Local environment (recommended)
 
 ```bash
-# 1. Clone o repositório
+# 1. Clone the repository
 git clone https://github.com/melffagundes/denguecast-rc.git
 cd denguecast-rc
 
-# 2. Crie ambiente virtual
+# 2. Create virtual environment
 python3 -m venv .venv
 source .venv/bin/activate          # Linux/macOS
-# ou: .venv\Scripts\activate       # Windows
+# or: .venv\Scripts\activate       # Windows
 
-# 3. Instale dependências
+# 3. Install dependencies
 pip install -r requirements.txt
 ```
 
-### Opção 2 — Google Colab
+### Option 2 — Google Colab
 
-Abra qualquer notebook do repositório no Colab e adicione no início:
+Open any notebook from the repository in Colab and add at the top:
 
 ```python
 !pip install reservoirpy shap mapie scikit-learn pandas matplotlib
 ```
 
-### Opção 3 — Docker (em desenvolvimento)
+### Option 3 — Docker (in development)
 
 ```bash
 docker build -t denguecast-rc .
 docker run -p 8000:8000 -p 8501:8501 denguecast-rc
 ```
 
-### Requisitos mínimos
+### Minimum requirements
 
-- Python 3.10 ou superior
-- 4 GB de RAM (treino do ESN com 800 unidades)
-- Sem GPU necessária
-- Acesso à internet apenas para baixar dados (não para treino/inferência)
+- Python 3.10 or higher
+- 4 GB RAM (ESN training with 800 units)
+- No GPU required
+- Internet access only for downloading data (not for training/inference)
 
 ---
 
-## Como usar
+## How to use
 
-### Caminho rápido — protótipo com dados sintéticos (5 minutos)
+### Quick path — prototype with synthetic data (5 minutes)
 
-Para reproduzir os números da tabela acima sem baixar nada:
+To reproduce the numbers in the table above without downloading anything:
 
 ```bash
-# 1. Gere a série sintética calibrada
+# 1. Generate the calibrated synthetic series
 python synthetic_data.py
 
-# 2. Treine o ESN e veja métricas vs baselines
+# 2. Train the ESN and see metrics vs baselines
 python esn_forecast.py
 
-# 3. Tune hiperparâmetros via grid search (~2 min)
+# 3. Tune hyperparameters via grid search (~2 min)
 python tune_esn.py
 
-# 4. Avalie lead-time e false alarm rate
+# 4. Evaluate lead time and false alarm rate
 python leadtime_final.py
 ```
 
-Saídas:
-- `synthetic_dengue_municipality.csv` — série de 520 semanas
-- `forecast_plot.png` — predição visual vs casos reais
-- `leadtime_final.png` — gráfico de antecipação de surtos
-- `results.csv` — predições semana a semana
+Outputs:
+- `synthetic_dengue_municipality.csv` — 520-week series
+- `forecast_plot.png` — visual prediction vs real cases
+- `leadtime_final.png` — outbreak anticipation chart
+- `results.csv` — week-by-week predictions
 
-### Caminho completo — dados reais da InfoDengue (15 minutos)
+### Full path — real InfoDengue data (15 minutes)
 
 ```bash
-# Roda o pipeline em 3 municípios reais (Recife, Campinas, Rio Branco)
-# Requer acesso à internet ao info.dengue.mat.br
+# Runs the pipeline on 3 real municipalities (Recife, Campinas, Rio Branco)
+# Requires internet access to info.dengue.mat.br
 python run_real_data.py
 ```
 
-Saídas em `reports/`:
+Outputs in `reports/`:
 - `Recife-PE.png`, `Campinas-SP.png`, `Rio_Branco-AC.png`
-- `summary.csv` — métricas por município
-- Cache de dados em `cache/dengue_<geocode>_2015-2024.csv`
+- `summary.csv` — metrics by municipality
+- Data cache in `cache/dengue_<geocode>_2015-2024.csv`
 
-### Explicabilidade SHAP
+### SHAP explainability
 
 ```bash
 python explainability.py
 ```
 
-Gera em `explainability_outputs/`:
-- `shap_summary.png` — importância global com direção (vermelho aumenta predição, azul diminui)
-- `shap_importance_bar.png` — ranking das features mais influentes
-- `shap_local_sample55.png` — explicação waterfall de uma predição específica
-- `permutation_importance.png` — sanity check independente
+Generates in `explainability_outputs/`:
+- `shap_summary.png` — global feature importance with direction (red increases prediction, blue decreases)
+- `shap_importance_bar.png` — ranking of most influential features
+- `shap_local_sample55.png` — waterfall explanation for a specific prediction
+- `permutation_importance.png` — independent sanity check
 
-### Bandas de incerteza conformal
+### Conformal uncertainty bands
 
 ```bash
 python conformal_prediction.py
 ```
 
-Compara split conformal (estático) vs adaptativo (rolling window). Gera:
-- `conformal_adaptive_90.png` — banda 90% calibrada
-- `conformal_split_90.png` — comparativo (mostra problema de não-estacionariedade)
+Compares split conformal (static) vs adaptive (rolling window). Generates:
+- `conformal_adaptive_90.png` — calibrated 90% band
+- `conformal_split_90.png` — comparison (shows non-stationarity problem)
 
 ### Ensemble ESN + GBR
 
@@ -156,10 +157,10 @@ Compara split conformal (estático) vs adaptativo (rolling window). Gera:
 python ensemble.py
 ```
 
-Treina os dois componentes, encontra peso ótimo via CV temporal e mostra
-ganho do ensemble vs componentes isolados.
+Trains both components, finds optimal weight via temporal CV, and shows
+ensemble gain vs individual components.
 
-### API REST (FastAPI)
+### REST API (FastAPI)
 
 ```bash
 uvicorn api:app --reload --port 8000
@@ -167,48 +168,49 @@ uvicorn api:app --reload --port 8000
 
 Endpoints:
 - `GET /health` — healthcheck
-- `GET /municipios` — lista municípios cobertos
-- `GET /forecast?geocode=2611606&weeks=4` — predição N semanas à frente
-- `GET /alert?geocode=2611606` — status de alerta atual
+- `GET /municipios` — list of covered municipalities
+- `GET /forecast?geocode=2611606&weeks=4` — N-week-ahead prediction
+- `GET /alert?geocode=2611606` — current alert status
 
-Acesse `http://localhost:8000/docs` para documentação Swagger interativa.
+Access `http://localhost:8000/docs` for interactive Swagger documentation.
 
-### Dashboard interativo (Streamlit)
+### Interactive dashboard (Streamlit)
 
 ```bash
 streamlit run dashboard.py
 ```
 
-Abre em `http://localhost:8501` com seletor de município, gráfico ao vivo,
-banda de incerteza e indicador de alerta.
+Opens at `http://localhost:8501` with municipality selector, live chart,
+uncertainty band, and alert indicator.
 
 ---
 
-## Estrutura do repositório
+## Repository structure
 
 ```
 denguecast-rc/
-├── README.md                      ← este arquivo
-├── EXECUTIVE_SUMMARY.md           ← proposta de 2 páginas para UNICEF
+├── README.md                      ← this file (English)
+├── README.pt-BR.md                ← Portuguese version
+├── EXECUTIVE_SUMMARY.md           ← 2-page UNICEF proposal
 ├── LICENSE                        ← BSD-3-Clause
 ├── requirements.txt
 │
-├── synthetic_data.py              ← gerador de série calibrada
-├── esn_forecast.py                ← núcleo ESN + métricas básicas
-├── tune_esn.py                    ← grid search de hiperparâmetros
-├── leadtime_final.py              ← métrica operacional (F1, lead-time)
+├── synthetic_data.py              ← calibrated series generator
+├── esn_forecast.py                ← ESN core + basic metrics
+├── tune_esn.py                    ← hyperparameter grid search
+├── leadtime_final.py              ← operational metric (F1, lead time)
 │
-├── ensemble.py                    ← ESN + GBR ponderado (Riccio 2024)
-├── conformal_prediction.py        ← bandas de incerteza adaptativas
+├── ensemble.py                    ← weighted ESN + GBR (Riccio 2024)
+├── conformal_prediction.py        ← adaptive uncertainty bands
 ├── explainability.py              ← SHAP + permutation importance
 │
-├── fetch_infodengue.py            ← fetcher da API Fiocruz/FGV
-├── run_real_data.py               ← pipeline end-to-end em 3 municípios
+├── fetch_infodengue.py            ← Fiocruz/FGV API fetcher
+├── run_real_data.py               ← end-to-end pipeline on 3 municipalities
 │
 ├── api.py                         ← FastAPI REST
 ├── dashboard.py                   ← Streamlit dashboard
 │
-└── (saídas geradas)
+└── (generated outputs)
     ├── synthetic_dengue_municipality.csv
     ├── results.csv
     ├── forecast_plot.png
@@ -224,175 +226,174 @@ denguecast-rc/
 
 ---
 
-## Fluxos de execução
+## Execution flows
 
-### Reprodução completa do protótipo (recomendado para revisão)
+### Full prototype reproduction (recommended for review)
 
 ```bash
-python synthetic_data.py        # 1. gera série
-python esn_forecast.py          # 2. baseline ESN vs persistência/sazonal
-python tune_esn.py              # 3. grid search 81 configs
-python leadtime_final.py        # 4. métrica operacional
-python ensemble.py              # 5. ESN + GBR ponderado
-python conformal_prediction.py  # 6. bandas de incerteza
+python synthetic_data.py        # 1. generate series
+python esn_forecast.py          # 2. ESN vs persistence/seasonal baselines
+python tune_esn.py              # 3. grid search over 81 configs
+python leadtime_final.py        # 4. operational metric
+python ensemble.py              # 5. weighted ESN + GBR
+python conformal_prediction.py  # 6. uncertainty bands
 python explainability.py        # 7. SHAP + sanity check
 ```
 
-Tempo total: ~10 minutos em laptop comum.
+Total time: ~10 minutes on a standard laptop.
 
-### Validação em dados reais (antes de submissão UNICEF)
+### Validation on real data (before UNICEF submission)
 
 ```bash
 python run_real_data.py
 ```
 
-Decisão go/no-go automática ao final:
-- **F1 ≥ 0.5 e lead ≥ 2 sem**: viável, prosseguir com MVP
-- **F1 ∈ [0.3, 0.5]**: marginal, investigar features extras
-- **F1 < 0.3**: pivotar para alerta binário em vez de regressão
+Automatic go/no-go decision at the end:
+- **F1 ≥ 0.5 and lead ≥ 2 wks**: viable, proceed with MVP
+- **F1 ∈ [0.3, 0.5]**: marginal, investigate extra features
+- **F1 < 0.3**: pivot to binary alert instead of regression
 
-### Deployment do MVP
+### MVP deployment
 
 ```bash
-# Treine modelos uma vez por município
+# Train models once per municipality
 python -c "from api import load_or_train; [load_or_train(g) for g in [2611606, 3509502, 1200401]]"
 
-# Rode API e dashboard simultaneamente
+# Run API and dashboard simultaneously
 uvicorn api:app --port 8000 &
 streamlit run dashboard.py
 ```
 
 ---
 
-## Decisões técnicas e por que importam
+## Technical decisions and why they matter
 
-### Por que Reservoir Computing e não LSTM/Transformer
+### Why Reservoir Computing instead of LSTM/Transformer
 
-LSTM e Transformer têm acurácia comparável ou um pouco melhor em alguns
-benchmarks de dengue, mas **exigem GPU para treino prático e equipe de ciência
-de dados para tuning**. Para o caso de uso UNICEF (deployment em município
-brasileiro de baixo recurso), o trade-off muda:
+LSTM and Transformer have comparable or slightly better accuracy on some dengue
+benchmarks, but **require GPU for practical training and a data science team
+for tuning**. For the UNICEF use case (deployment in a low-resource Brazilian
+municipality), the trade-off shifts:
 
-- **ESN treina em segundos em CPU comum**; LSTM/Transformer leva horas em GPU
-- **ESN tem 3 hiperparâmetros principais** (spectral radius, leaking rate,
-  ridge); Transformer tem dezenas
-- **ESN cabe em Raspberry Pi**; Transformer não
-- O custo total de propriedade de uma solução LSTM em município é
-  proibitivo; ESN é zero adicional
+- **ESN trains in seconds on a standard CPU**; LSTM/Transformer takes hours on GPU
+- **ESN has 3 main hyperparameters** (spectral radius, leaking rate, ridge);
+  Transformer has dozens
+- **ESN fits on a Raspberry Pi**; Transformer does not
+- The total cost of ownership of an LSTM solution in a municipality is
+  prohibitive; ESN adds zero overhead
 
-Trade-off aceito: sacrifica ~5–10% de acurácia em benchmarks para ganhar
-ordem de grandeza em deployment.
+Accepted trade-off: sacrifices ~5–10% accuracy on benchmarks to gain an order
+of magnitude in deployability.
 
-### Por que ensemble com Gradient Boosting
+### Why ensemble with Gradient Boosting
 
-A literatura epidemiológica recente (Riccio 2024, Multi-model approach 2024)
-mostra que ensembles ponderados batem componentes isolados em forecasting de
-dengue. ESN captura dinâmica não-linear de longo prazo; GBR captura relações
-locais não-temporais via árvores. **Cada um falha em regime diferente** —
-combinados, são robustos.
+Recent epidemiological literature (Riccio 2024, Multi-model approach 2024)
+shows that weighted ensembles outperform individual components in dengue
+forecasting. ESN captures long-term nonlinear dynamics; GBR captures local
+non-temporal relationships via trees. **Each fails in a different regime** —
+combined, they are robust.
 
-### Por que conformal adaptativo, não MDN
+### Why adaptive conformal prediction instead of MDN
 
 [AFRN-HyperFlow (Sun et al. 2025)](https://www.mdpi.com/2075-1680/14/8/597)
-usa Mixture Density Networks para incerteza, mas:
-- MDN exige treino estável (frequentemente diverge)
-- Assume distribuição de mistura gaussiana (irreal para contagem)
-- Adiciona ~centenas de parâmetros
+uses Mixture Density Networks for uncertainty, but:
+- MDN requires stable training (frequently diverges)
+- Assumes a Gaussian mixture distribution (unrealistic for count data)
+- Adds ~hundreds of parameters
 
-Conformal prediction (Vovk 2005) é distribution-free, garante cobertura sob
-exchangeability e tem implementação de ~30 linhas. A versão adaptativa
-(Xu & Xie 2021) lida com não-estacionariedade.
+Conformal prediction (Vovk 2005) is distribution-free, guarantees coverage
+under exchangeability, and has a ~30-line implementation. The adaptive version
+(Xu & Xie 2021) handles non-stationarity.
 
-**Limitação documentada**: cobertura empírica sub-nominal durante surtos
-extremos (cobertura ~77% para alvo 90%). Reconhecido na literatura
-(Tibshirani et al. 2019). A banda ainda é operacionalmente útil — estreita
-em baseline, larga em surto.
+**Documented limitation**: empirical coverage is sub-nominal during extreme
+outbreaks (~77% for a 90% target). Acknowledged in the literature
+(Tibshirani et al. 2019). The band is still operationally useful — narrow at
+baseline, wide during outbreaks.
 
-### Por que SHAP
+### Why SHAP
 
-Saúde pública exige modelos auditáveis. O agente comunitário precisa entender
-*por que* o sistema alertou. Sistemas blackbox enfrentam barreiras políticas
-para adoção. SHAP é o padrão de mercado em explicabilidade local.
-
----
-
-## Validação científica
-
-### Em dados sintéticos (este repositório)
-
-- ✅ ESN: MAPE 49%, Pearson 0.82, F1=1.33, 6 sem lead, zero falso alarme
-- ✅ Ensemble bate ESN puro (MAPE 44% vs 53%)
-- ✅ SHAP identifica `umid_lag4` e `tmin_lag2` (coerente com biologia Aedes)
-- ✅ Sanity check de SHAP via permutation importance concorda
-
-### Em dados reais (pendente — execute `run_real_data.py`)
-
-- ⏳ Métricas em Recife-PE, Campinas-SP, Rio Branco-AC
-- ⏳ Validação contra benchmarks de InfoDengue
-- ⏳ Comparação com SARIMA, LSTM tuned
+Public health requires auditable models. Community health workers need to
+understand *why* the system issued an alert. Black-box systems face political
+barriers to adoption. SHAP is the market standard for local explainability.
 
 ---
 
-## Auditoria de fontes de dados e limitações conhecidas
+## Scientific validation
 
-### API InfoDengue — schema validado contra documentação oficial (28 abr 2026)
+### On synthetic data (this repository)
 
-O `fetch_infodengue.py` foi auditado contra a [doc oficial Fiocruz/FGV](https://info.dengue.mat.br/tutorial_api_python/)
-e usa o endpoint público `https://info.dengue.mat.br/api/alertcity` com as 7
-queryparams obrigatórias (geocode, disease, format, ew_start, ew_end,
-ey_start, ey_end). O schema esperado é validado em runtime através do conjunto
-`EXPECTED_COLUMNS`.
+- ✅ ESN: MAPE 49%, Pearson 0.82, F1=1.33, 6-week lead, zero false alarms
+- ✅ Ensemble beats standalone ESN (MAPE 44% vs 53%)
+- ✅ SHAP identifies `umid_lag4` and `tmin_lag2` (consistent with Aedes biology)
+- ✅ SHAP sanity check via permutation importance agrees
 
-**Colunas fornecidas pela API (20 confirmadas):**
+### On real data (pending — run `run_real_data.py`)
+
+- ⏳ Metrics for Recife-PE, Campinas-SP, Rio Branco-AC
+- ⏳ Validation against InfoDengue benchmarks
+- ⏳ Comparison with SARIMA, tuned LSTM
+
+---
+
+## Data source audit and known limitations
+
+### InfoDengue API — schema validated against official documentation (Apr 28, 2026)
+
+`fetch_infodengue.py` was audited against the [official Fiocruz/FGV docs](https://info.dengue.mat.br/tutorial_api_python/)
+and uses the public endpoint `https://info.dengue.mat.br/api/alertcity` with
+the 7 mandatory query params (geocode, disease, format, ew_start, ew_end,
+ey_start, ey_end). The expected schema is validated at runtime via the
+`EXPECTED_COLUMNS` set.
+
+**Columns provided by the API (20 confirmed):**
 casos_est, casos_est_min, casos_est_max, casos, p_rt1, p_inc100k,
 Localidade_id, nivel, Rt, pop, tempmin, umidmax, receptivo, transmissao,
 nivel_inc, notif_accum_year, data_iniSE, SE, id, versao_modelo.
 
-**Colunas que a API NÃO fornece (exigem fonte externa):**
-- `tempmax`, `tempmed` — temperatura máxima/média da semana
-- `umidmin`, `umidmed` — umidade mínima/média
-- `chuva` / precipitação — totalmente ausente
+**Columns the API does NOT provide (require external source):**
+- `tempmax`, `tempmed` — maximum/mean weekly temperature
+- `umidmin`, `umidmed` — minimum/mean humidity
+- `chuva` / precipitation — entirely absent
 
-Para esses campos, integrar com INMET BDMEP, CEMADEN ou ERA5. No protótipo
-atual, `tempmax` é estimado como `tempmin + 7°C` (offset diurno típico
-brasileiro), e `chuva` fica em zero. Quando você integrar fonte real de
-clima, edite `normalize_for_pipeline` em `fetch_infodengue.py`.
+For these fields, integrate with INMET BDMEP, CEMADEN, or ERA5. In the current
+prototype, `tempmax` is estimated as `tempmin + 7°C` (typical Brazilian diurnal
+offset), and `chuva` is set to zero. When integrating a real climate source,
+edit `normalize_for_pipeline` in `fetch_infodengue.py`.
 
-### Limitação metodológica do SHAP em ESN
+### SHAP methodological limitation on ESN
 
-O módulo `explainability.py` documenta um trade-off importante: ESN é um
-modelo recorrente com estado interno (reservoir), e SHAP `KernelExplainer`
-trata cada amostra como independente. A consequência prática:
+The `explainability.py` module documents an important trade-off: ESN is a
+recurrent model with internal state (reservoir), and SHAP `KernelExplainer`
+treats each sample as independent. The practical consequence:
 
-- ✅ SHAP captura corretamente a importância de features que estão no input
-  da semana corrente (incluindo lags pré-computados)
-- ⚠ SHAP subestima dependências de longo prazo capturadas apenas pelo estado
-  do reservoir
-- ⚠ Permutation importance (sanity check) tem o mesmo viés
+- ✅ SHAP correctly captures the importance of features present in the current
+  week's input (including pre-computed lags)
+- ⚠ SHAP underestimates long-term dependencies captured only by the reservoir
+  state
+- ⚠ Permutation importance (sanity check) has the same bias
 
-**Por que o trade-off é aceitável**: já injetamos lags explícitos como
-features (`tmin_lag2`, `tmin_lag4`, `tmin_lag8` etc.), então a maior parte
-da memória relevante está no input. Para explicação rigorosa em modelos
-recorrentes ver Schlegel et al. (2019, ICCV-W) e Crabbé & van der Schaar
-(2021, ICML).
+**Why the trade-off is acceptable**: we already inject explicit lags as
+features (`tmin_lag2`, `tmin_lag4`, `tmin_lag8`, etc.), so most relevant
+memory is in the input. For rigorous explanation of recurrent models see
+Schlegel et al. (2019, ICCV-W) and Crabbé & van der Schaar (2021, ICML).
 
-### Acesso à API a partir de sandboxes / datacenters
+### API access from sandboxes / data centers
 
-A API InfoDengue mantém allowlist e bloqueia IPs de datacenters comuns com
-HTTP 403 (`Host not in allowlist`). Para baixar dados:
-- Use IP residencial ou conexão pessoal
-- Use Google Colab (geralmente passa)
-- Use túnel Tailscale ou VPN doméstica se rodar em servidor
+The InfoDengue API maintains an allowlist and blocks datacenter IPs with
+HTTP 403 (`Host not in allowlist`). To download data:
+- Use a residential IP or personal connection
+- Use Google Colab (usually passes)
+- Use a Tailscale tunnel or home VPN if running on a server
 
 ---
 
-## Referências fundamentais
+## Key references
 
 - **Jaeger, H. (2001)**. The "echo state" approach to analysing and training
   recurrent neural networks. *GMD Report 148.*
 - **Riccio, D. et al. (2024)**. A reproducible ensemble machine learning
   approach to forecast dengue outbreaks.
-  *Sci. Reports* 14:8131. **(coautoria UNICEF)**
+  *Sci. Reports* 14:8131. **(co-authored by UNICEF)**
 - **Codeço, C.T. et al. (2018)**. InfoDengue: a nowcasting system for the
   surveillance of arboviruses in Brazil. *bioRxiv.*
 - **Lundberg, S.M., Lee, S.I. (2017)**. A unified approach to interpreting
@@ -406,59 +407,59 @@ HTTP 403 (`Host not in allowlist`). Para baixar dados:
 
 ## Roadmap
 
-### Curto prazo (até 17 de maio de 2026 — submissão UNICEF)
+### Short term (by May 17, 2026 — UNICEF submission)
 
-- [x] Protótipo ESN com dados sintéticos
-- [x] Ensemble ESN + GBR
-- [x] Bandas conformais adaptativas
+- [x] ESN prototype with synthetic data
+- [x] ESN + GBR ensemble
+- [x] Adaptive conformal bands
 - [x] SHAP + sanity check
-- [x] FastAPI + Streamlit (esqueleto)
-- [ ] Validação em 3 municípios reais (`run_real_data.py`)
-- [ ] Carta de intenção de secretaria municipal parceira
-- [ ] Submissão ao UNICEF Venture Fund
+- [x] FastAPI + Streamlit (skeleton)
+- [ ] Validation on 3 real municipalities (`run_real_data.py`)
+- [ ] Letter of intent from a partner municipal health department
+- [ ] Submission to UNICEF Venture Fund
 
-### Médio prazo (12 meses, se selecionado)
+### Medium term (12 months, if selected)
 
-- [ ] Expansão para 30 municípios brasileiros piloto
-- [ ] Integração CEMADEN (chuva 10-min)
-- [ ] Integração INPE BDQueimadas (foco em Amazônia)
-- [ ] Generalização para chikungunya e zika
-- [ ] Documentação bilíngue PT/EN
-- [ ] Paper em PLOS Digital Health
-- [ ] Versão Raspberry Pi com instalação 1-clique
+- [ ] Expansion to 30 Brazilian pilot municipalities
+- [ ] CEMADEN integration (10-min rainfall)
+- [ ] INPE BDQueimadas integration (Amazon focus)
+- [ ] Generalization to chikungunya and zika
+- [ ] Bilingual PT/EN documentation
+- [ ] Paper in PLOS Digital Health
+- [ ] Raspberry Pi version with 1-click installation
 
-### Longo prazo (24+ meses)
+### Long term (24+ months)
 
-- [ ] Expansão para Colômbia (SIVIGILA), México (SUIVE), Paraguai
-- [ ] Federation com InfoDengue para retroalimentação
-- [ ] Integração com sistema CIEVS de notificação rápida
-
----
-
-## Como contribuir
-
-Contribuições são bem-vindas. Antes de abrir PR:
-
-1. Abra uma issue descrevendo o problema ou proposta
-2. Use feature branches: `git checkout -b feature/nome-curto`
-3. Mantenha a stack open-source e CPU-only (não introduza dependências GPU)
-4. Adicione teste unitário simples se modificar lógica de forecast
-5. Documente decisões no docstring (estilo das funções existentes)
-
-Áreas com necessidade especial de contribuição:
-- Validação em municípios diferentes (precisamos de dados reais por região)
-- Tradução do dashboard para línguas indígenas e crioulo (Amazônia, Caribe)
-- Integração com APIs de outros países (Colômbia, México, Paraguai)
-- Empacotamento Raspberry Pi (image SD card pronta)
+- [ ] Expansion to Colombia (SIVIGILA), Mexico (SUIVE), Paraguay
+- [ ] Federation with InfoDengue for feedback loop
+- [ ] Integration with CIEVS rapid notification system
 
 ---
 
-## Licença
+## Contributing
 
-[BSD-3-Clause](LICENSE) — uso livre incluindo comercial, com retenção de aviso
-de copyright.
+Contributions are welcome. Before opening a PR:
 
-## Contato
+1. Open an issue describing the problem or proposal
+2. Use feature branches: `git checkout -b feature/short-name`
+3. Keep the stack open-source and CPU-only (do not introduce GPU dependencies)
+4. Add a simple unit test if modifying forecast logic
+5. Document decisions in the docstring (following the style of existing functions)
+
+Areas with special need for contributions:
+- Validation in different municipalities (we need real data by region)
+- Dashboard translation to indigenous languages and creole (Amazon, Caribbean)
+- Integration with APIs from other countries (Colombia, Mexico, Paraguay)
+- Raspberry Pi packaging (ready-to-flash SD card image)
+
+---
+
+## License
+
+[BSD-3-Clause](LICENSE) — free use including commercial, with copyright notice
+retention.
+
+## Contact
 
 **Melissa Figueira Fagundes** — Q-Idea
 melffagundes@gmail.com
@@ -466,10 +467,10 @@ github.com/melffagundes/denguecast-rc
 
 ---
 
-## Aviso
+## Disclaimer
 
-Este sistema é **complemento à vigilância epidemiológica**, não substituto.
-Decisões clínicas e operacionais devem sempre considerar contexto local,
-expertise dos profissionais de saúde e políticas das secretarias municipais
-e estaduais. Os autores não se responsabilizam por uso inadequado das
-predições.
+This system is a **complement to epidemiological surveillance**, not a
+replacement. Clinical and operational decisions must always consider local
+context, the expertise of health professionals, and the policies of municipal
+and state health departments. The authors are not responsible for misuse of the
+predictions.
